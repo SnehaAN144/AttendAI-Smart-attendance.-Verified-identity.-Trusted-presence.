@@ -1,2 +1,14 @@
+#utilities
 numpy
 pandas
+#face-recognition
+scikit-learn
+dlib-bin
+git+https://github.com/ageitgey/face_recognition_models
+setuptools<70.0.0
+supabase #python database client
+bcrypt   #hashing methods
+segno    #QR code generation
+pillow    #image processing
+streamlit    #web app framework
+
