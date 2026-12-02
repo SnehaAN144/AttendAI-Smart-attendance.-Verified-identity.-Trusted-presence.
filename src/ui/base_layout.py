@@ -106,6 +106,13 @@ def style_base_layout():
 
             button:hover{
                 transform :scale(1.05)}
+            
+            .stColumn h1,
+            .stColumn h2,
+            .stColumn h3 {
+                color: #0F172A !important;
+                font-weight: 750 !important;
+            }
         </style>  
 
                 """
