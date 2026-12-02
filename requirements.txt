@@ -12,3 +12,5 @@ segno    #QR code generation
 pillow    #image processing
 streamlit    #web app framework
 
+librosa
+resemblyzer
