@@ -1,36 +1,75 @@
+
 import streamlit as st
 
 
+# =========================================
+# HOME FOOTER
+# =========================================
+
 def footer_home():
-    st.markdown("""
-        <div class="footer-home">
+
+    st.markdown(
+        """
+        <footer class="footer-home">
+
             <div class="footer-divider"></div>
 
-            <p>
-                Built with <span class="footer-heart">♥</span>
-                for smarter attendance
-            </p>
+            <div class="footer-home-content">
 
-            <div class="footer-brand">
-                Attend<span>AI</span>
-                <span class="footer-dot">·</span>
-                Smart Attendance System
+                <p class="footer-message">
+                    Built with
+                    <span class="footer-heart">♥</span>
+                    for smarter attendance
+                </p>
+
+                <div class="footer-brand">
+                    <span class="footer-brand-name">
+                        Attend<span class="footer-ai">AI</span>
+                    </span>
+
+                    <span class="footer-dot">·</span>
+
+                    <span class="footer-description">
+                        Smart Attendance System
+                    </span>
+                </div>
+
             </div>
-        </div>
-    """, unsafe_allow_html=True)
 
+        </footer>
+        """,
+        unsafe_allow_html=True
+    )
+
+
+# =========================================
+# DASHBOARD FOOTER
+# =========================================
 
 def footer_dashboard():
-    st.markdown("""
-        <div class="footer-dashboard">
+
+    st.markdown(
+        """
+        <footer class="footer-dashboard">
+
             <div class="footer-divider"></div>
 
-            <p>
-                Powered by <span class="footer-brand-name">AttendAI</span>
-            </p>
+            <div class="footer-dashboard-content">
 
-            <span class="footer-caption">
-                Verified Identity. Trusted Presence.
-            </span>
-        </div>
-    """, unsafe_allow_html=True)
+                <p class="footer-powered">
+                    Powered by
+                    <span class="footer-brand-name">
+                        AttendAI
+                    </span>
+                </p>
+
+                <span class="footer-caption">
+                    Verified Identity. Trusted Presence.
+                </span>
+
+            </div>
+
+        </footer>
+        """,
+        unsafe_allow_html=True
+    )
