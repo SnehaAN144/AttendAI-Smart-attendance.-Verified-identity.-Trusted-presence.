@@ -17,7 +17,7 @@ from src.components.subject_card import subject_card
 def student_dashboard():
     student_data = st.session_state.student_data
     student_id = student_data['student_id']
-    c1, c2 = st.columns(2, vertical_alignment='center', gap='medium')
+    c1, c2 = style_background_dashboard()
     with c1:
         header_dashboard()
     with c2:
@@ -90,14 +90,13 @@ def student_dashboard():
 def student_screen():
 
 
-    style_background_dashboard()
 
 
     if "student_data" in st.session_state:
         student_dashboard()
         return
     
-    c1, c2 = st.columns(2, vertical_alignment='center', gap='medium')
+    c1, c2 = style_background_dashboard()
     with c1:
         header_dashboard()
     with c2:

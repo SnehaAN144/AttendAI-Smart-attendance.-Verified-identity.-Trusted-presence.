@@ -24,7 +24,6 @@ from src.database.config import supabase
 from src.components.dialog_voice_attendance import voice_attendance_dialog
 def teacher_screen():
 
-    style_background_dashboard()
 
     if "teacher_data" in st.session_state:
         teacher_dashboard()
@@ -39,7 +38,7 @@ def teacher_screen():
 
 def teacher_dashboard():
     teacher_data = st.session_state.teacher_data
-    c1, c2 = st.columns(2, vertical_alignment='center', gap='medium')
+    c1, c2 = style_background_dashboard()
     with c1:
         header_dashboard()
     with c2:
@@ -298,7 +297,7 @@ def login_teacher(username, password):
 
     return False
 def teacher_screen_login():
-    c1, c2 = st.columns(2, vertical_alignment='center', gap='medium')
+    c1, c2 = style_background_dashboard()
     with c1:
         header_dashboard()
     with c2:
@@ -353,7 +352,7 @@ def register_teacher(teacher_username, teacher_name, teacher_pass, teacher_pass_
     
 
 def teacher_screen_register():
-    c1, c2 = st.columns(2, vertical_alignment='center', gap='medium')
+    c1, c2 = style_background_dashboard()
     with c1:
         header_dashboard()
     with c2:
