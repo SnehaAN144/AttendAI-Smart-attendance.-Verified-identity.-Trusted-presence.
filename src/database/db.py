@@ -1,97 +1,126 @@
-from src.database.config import supabase
+import math
+
 import bcrypt
 
+from src.database.config import actor, backend, execute
 
 
 def hash_pass(pwd):
+    if not pwd or len(pwd.encode()) > 72:
+        raise ValueError("Invalid bcrypt password length")
     return bcrypt.hashpw(pwd.encode(), bcrypt.gensalt()).decode()
 
+
 def check_pass(pwd, hashed):
-    return bcrypt.checkpw(pwd.encode(), hashed.encode())
+    return bool(pwd) and len(pwd.encode()) <= 72 and bcrypt.checkpw(pwd.encode(), hashed.encode())
 
 
 def check_teacher_exists(username):
-    # Check for unique username, returns false when username is already taken
-    response = supabase.table("teachers").select("username").eq("username", username).execute()
-    return len(response.data) > 0 
-
+    query = backend().table("teachers").select("username").eq("username", username.strip())
+    return bool(execute(query, "credentials"))
 
 
 def create_teacher(username, password, name):
-
-    data = { "username" : username, "password": hash_pass(password), "name": name}
-    response = supabase.table("teachers").insert(data).execute()
-    return response.data
+    if not username.strip() or not name.strip():
+        raise ValueError("Missing teacher details")
+    data = {"username": username.strip(), "password": hash_pass(password), "name": name.strip()}
+    query = backend().table("teachers").insert(data).select("teacher_id,username,name")
+    return execute(query, "credentials", required=True)
 
 
 def teacher_login(username, password):
-    response = supabase.table("teachers").select("*").eq("username", username).execute()
-    if response.data:
-        teacher = response.data[0]
-        if check_pass(password, teacher['password']):
-            return teacher
+    query = backend().table("teachers").select("teacher_id,username,name,password").eq("username", username.strip())
+    rows = execute(query, "credentials")
+    if rows and check_pass(password, rows[0]["password"]):
+        return {key: rows[0][key] for key in ("teacher_id", "username", "name")}
     return None
 
 
 def get_all_students():
-    response = supabase.table('students').select("*").execute()
-    return response.data
+    # Used only by server-side face recognition. Page past the API row limit.
+    students = []
+    while True:
+        query = backend().table("students").select("student_id,name,face_embedding")
+        page = execute(query.order("student_id").range(len(students), len(students) + 999), "recognition")
+        if not page:
+            return students
+        students.extend(page)
+
+
+def embedding(values):
+    if values is None:
+        return None
+    vector = [float(x) for x in values]
+    if not vector or not all(map(math.isfinite, vector)):
+        raise ValueError("Invalid biometric vector")
+    return vector
+
 
 def create_student(new_name, face_embedding=None, voice_embedding=None):
-    data = {'name': new_name, 'face_embedding':face_embedding, "voice_embedding": voice_embedding}
-    response = supabase.table('students').insert(data).execute()
-    return response.data
+    if not new_name.strip():
+        raise ValueError("Missing student name")
+    data = {"name": new_name.strip(), "face_embedding": embedding(face_embedding),
+            "voice_embedding": embedding(voice_embedding)}
+    query = backend().table("students").insert(data).select("student_id,name")
+    return execute(query, "recognition", required=True)
 
 
 def create_subject(subject_code, name, section, teacher_id):
     data = {"subject_code": subject_code, "name": name, "section": section, "teacher_id": teacher_id}
-    response = supabase.table("subjects").insert(data).execute()
-    return response.data
+    return execute(backend().table("subjects").insert(data), "teacher", teacher_id, required=True)
+
 
 def get_teacher_subjects(teacher_id):
-    response = supabase.table('subjects').select("*, subject_students(count), attendance_logs(timestamp)").eq("teacher_id", teacher_id).execute()
-    subjects = response.data
-
-
+    query = backend().table("subjects").select("*, subject_students(count), attendance_logs(timestamp)")
+    subjects = execute(query.eq("teacher_id", teacher_id), "teacher", teacher_id)
     for sub in subjects:
-        sub['total_students'] = sub.get("subject_students", [{}])[0].get('count', 0) if sub.get('subject_students') else 0
-        attendance = sub.get('attendance_logs', [])
-        unique_sessions = len(set(log['timestamp'] for log in attendance))
-        sub['total_classes'] = unique_sessions
-
-
-        sub.pop('subject_student', None)
-        sub.pop('attendance_logs', None)
-
+        counts = sub.pop("subject_students", [])
+        sub["total_students"] = counts[0]["count"] if counts else 0
+        sub["total_classes"] = len({log["timestamp"] for log in sub.pop("attendance_logs", [])})
     return subjects
 
 
-def  enroll_student_to_subject(student_id, subject_id):
-    data = {'student_id': student_id, "subject_id": subject_id}
-    response= supabase.table('subject_students').insert(data).execute()
-    return response.data
+def find_subject(code):
+    query = backend().table("subjects").select("subject_id,name,subject_code").eq("subject_code", code)
+    return execute(query, "student")
 
 
-def  unenroll_student_to_subject(student_id, subject_id):
-    response= supabase.table('subject_students').delete().eq('student_id', student_id).eq('subject_id', subject_id).execute()
-    return response.data
+def is_enrolled(student_id, subject_id):
+    query = backend().table("subject_students").select("student_id").eq("subject_id", subject_id)
+    return bool(execute(query.eq("student_id", student_id), "student", student_id))
 
+
+def enrolled_students(subject_id, *, voice=False):
+    fields = "student_id,name,voice_embedding" if voice else "student_id,name"
+    query = backend().table("subject_students").select(f"students({fields})").eq("subject_id", subject_id)
+    return execute(query, "teacher")
+
+
+def enroll_student_to_subject(student_id, subject_id):
+    data = {"student_id": student_id, "subject_id": subject_id}
+    return execute(backend().table("subject_students").insert(data), "student", student_id, required=True)
+
+
+def unenroll_student_to_subject(student_id, subject_id):
+    query = backend().table("subject_students").delete().eq("student_id", student_id).eq("subject_id", subject_id)
+    return execute(query, "student", student_id, required=True)
 
 
 def get_student_subjects(student_id):
-    response = supabase.table('subject_students').select('*, subjects(*)').eq('student_id', student_id).execute()
-    return response.data
+    query = backend().table("subject_students").select("*, subjects(*)").eq("student_id", student_id)
+    return execute(query, "student", student_id)
 
 
 def get_student_attendance(student_id):
-    response = supabase.table('attendance_logs').select('*, subjects(*)').eq('student_id', student_id).execute()
-    return response.data
+    query = backend().table("attendance_logs").select("*, subjects(*)").eq("student_id", student_id)
+    return execute(query, "student", student_id)
 
 
 def create_attendance(logs):
-    response = supabase.table('attendance_logs').insert(logs).execute()
-    return response.data
+    actor("teacher")
+    return execute(backend().table("attendance_logs").insert(logs), "teacher", required=True)
+
 
 def get_attendance_for_teacher(teacher_id):
-    response = supabase.table('attendance_logs').select("*, subjects!inner(*)").eq('subjects.teacher_id', teacher_id).execute()
-    return response.data
+    query = backend().table("attendance_logs").select("*, subjects!inner(*)").eq("subjects.teacher_id", teacher_id)
+    return execute(query, "teacher", teacher_id)

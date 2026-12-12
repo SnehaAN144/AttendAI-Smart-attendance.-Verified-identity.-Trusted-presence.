@@ -1,9 +1,11 @@
+from src.database.config import guarded, error_message
 import streamlit as st
 from src.database.db import create_subject
 
 
 
 @st.dialog("Create New Subject")
+@guarded
 def create_subject_dialog(teacher_id):
     st.write("Enter the details of new subject")
     sub_id = st.text_input("Subject Code", placeholder="CS101")
@@ -18,6 +20,6 @@ def create_subject_dialog(teacher_id):
                 st.toast("Subject Created Succesfully!")
                 st.rerun()
             except Exception as e:
-                st.error(f"Error: {str(e)}")
+                st.error(error_message(e))
         else:
             st.warning("Please fill all the fields")

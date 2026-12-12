@@ -1,3 +1,5 @@
+from urllib.parse import quote
+import os
 import streamlit as st
 
 import segno
@@ -6,8 +8,8 @@ import io
 
 @st.dialog("Share Class Link")
 def share_subject_dialog(subject_name, subject_code):
-    app_domain = "snapclass-main.streamlit.app"
-    join_url = f"{app_domain}/?join-code={subject_code}"
+    app_domain = os.getenv("ATTENDAI_PUBLIC_URL") or st.context.url.split("?")[0]
+    join_url = f"{app_domain.rstrip('/')}/?join-code={quote(str(subject_code), safe='')}"
 
     st.header("Scan to Join")
 

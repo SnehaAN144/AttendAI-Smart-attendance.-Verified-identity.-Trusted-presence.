@@ -1,5 +1,7 @@
+from html import escape
 import streamlit as st
 def subject_card(name, code, section, stats=None, footer_callback=None):
+    name, code, section = (escape(str(v)) for v in (name, code, section))
     html = f"""
         <div class="subject">
         <h3>{name}</h3>

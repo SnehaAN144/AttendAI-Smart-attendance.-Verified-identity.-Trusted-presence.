@@ -18,10 +18,12 @@ from datetime import datetime
 
 import pandas as pd
 
-from src.database.config import supabase
+from src.database.config import error_message, guarded
+from src.database.db import enrolled_students as load_roster
 
 
 from src.components.dialog_voice_attendance import voice_attendance_dialog
+@guarded
 def teacher_screen():
 
 
@@ -44,8 +46,7 @@ def teacher_dashboard():
     with c2:
         st.subheader(f"""Welcome, {teacher_data['name']} """)
         if st.button("Logout", type='secondary', key='loginbackbtn', shortcut="control+backspace"):
-            st.session_state['is_logged_in'] = False
-            del st.session_state.teacher_data 
+            st.session_state.clear()
             st.rerun()
 
 
@@ -151,11 +152,11 @@ def teacher_tab_take_attendance():
 
                             all_detected_ids.setdefault(student_id, []).append(f"Photo {idx+1}")
 
-                enrolled_res = supabase.table('subject_students').select("*, students(*)").eq('subject_id',selected_subject_id ).execute()
-                enrolled_students = enrolled_res.data
+                enrolled_students = load_roster(selected_subject_id)
 
                 if not enrolled_students:
                     st.warning('No students enrolled in this course')
+                    return
                 else:
 
                     results, attendance_to_log  = [], []
@@ -217,18 +218,18 @@ def teacher_tab_manage_subjects():
                 ("🫂", "Students", sub['total_students']),
                 ("🕰️", "Classes", sub['total_classes']),
             ]
-        def share_btn():
-            if st.button(f"Share Code: {sub['name']}", key=f"share_{sub['subject_code']}", icon=":material/share:"):
-                share_subject_dialog(sub['name'], sub['subject_code'])
-            st.space()
+            def share_btn():
+                if st.button(f"Share Code: {sub['name']}", key=f"share_{sub['subject_code']}", icon=":material/share:"):
+                    share_subject_dialog(sub['name'], sub['subject_code'])
+                st.space()
 
-        subject_card(
-            name = sub['name'],
-            code = sub['subject_code'],
-            section = sub['section'],
-            stats=stats,
-            footer_callback=share_btn
-        )
+            subject_card(
+                name = sub['name'],
+                code = sub['subject_code'],
+                section = sub['section'],
+                stats=stats,
+                footer_callback=share_btn
+            )
     else:
         st.info("NO SUBJECTS FOUND. CREATE ONE ABOVE")
 
@@ -331,25 +332,29 @@ def teacher_screen_login():
     with btnc2:
         if st.button('Register Instead', type="primary", icon=':material/passkey:', width='stretch'):
             st.session_state.teacher_login_type = 'register'
+            st.rerun()
 
     footer_dashboard()
 
 
 
 def register_teacher(teacher_username, teacher_name, teacher_pass, teacher_pass_confirm):
-    if not teacher_username or not teacher_name or not teacher_pass:
-        return False, "All Fields are required!"
-    if check_teacher_exists(teacher_username):
-        return False, "Username already taken"
+    username = teacher_username.strip()
+    name = teacher_name.strip()
+    if not username or not name or not teacher_pass or not teacher_pass_confirm:
+        return False, "All fields are required."
     if teacher_pass != teacher_pass_confirm:
-        return False, "Password doesn't match"
-    
+        return False, "Passwords do not match."
+    if len(teacher_pass.encode()) > 72:
+        return False, "Password exceeds the bcrypt limit of 72 UTF-8 bytes."
     try:
-        create_teacher(teacher_username, teacher_pass, teacher_name)
-        return True, "Sucessfully Created! Login Now"
-    except Exception as e:
-        return False, "Unexpected Error!"
-    
+        if check_teacher_exists(username):
+            return False, "Username already taken."
+        create_teacher(username, teacher_pass, name)
+        return True, "Account created. Sign in to continue."
+    except Exception as exc:
+        return False, error_message(exc, teacher=True)
+
 
 def teacher_screen_register():
     c1, c2 = style_background_dashboard()
@@ -396,5 +401,6 @@ def teacher_screen_register():
     with btnc2:
         if st.button('Login Instead', type="primary", icon=':material/passkey:', width='stretch'):
             st.session_state.teacher_login_type = 'login'
+            st.rerun()
 
     footer_dashboard()

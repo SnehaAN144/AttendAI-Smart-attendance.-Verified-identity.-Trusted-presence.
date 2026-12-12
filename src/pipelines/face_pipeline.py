@@ -59,16 +59,14 @@ def get_trained_model():
     
     clf = SVC(kernel='linear', probability=True, class_weight='balanced')
 
-    try:
+    if len(set(y)) > 1:
         clf.fit(X, y)
-    except ValueError:
-        pass
 
     return {'clf': clf, 'X':X, "y":y}
 
 
 def train_classifier():
-    st.cache_resource.clear()
+    get_trained_model.clear()
     model_data = get_trained_model()
     return bool(model_data)
 

@@ -1,4 +1,5 @@
 import streamlit as st
+from src.database.config import guarded
 
 from src.ui.base_layout import style_background_dashboard
 
@@ -23,8 +24,7 @@ def student_dashboard():
     with c2:
         st.subheader(f"""Welcome, {student_data['name']} """)
         if st.button("Logout", type='secondary', key='loginbackbtn', shortcut="control+backspace"):
-            st.session_state['is_logged_in'] = False
-            del st.session_state.student_data 
+            st.session_state.clear()
             st.rerun()
 
 
@@ -67,7 +67,7 @@ def student_dashboard():
 
         stats = stats_map.get(sid,{"total":0, "attended": 0} )
         def unenroll_button():
-                if st.button("Unenroll from tihs course", type='tertiary', width='stretch', icon=':material/delete_forever:'):
+                if st.button("Unenroll from tihs course", type='tertiary', width='stretch', key=f'unenroll_{sid}', icon=':material/delete_forever:'):
                     unenroll_student_to_subject(student_id, sid)
                     st.toast(f'Unenrolled from {sub['name']} successfully!')
                     st.rerun()
@@ -87,6 +87,7 @@ def student_dashboard():
     footer_dashboard()
 
 
+@guarded
 def student_screen():
 
 
@@ -129,7 +130,7 @@ def student_screen():
                     if student:
                         st.session_state.is_logged_in = True
                         st.session_state.user_role = 'student'
-                        st.session_state.student_data = student
+                        st.session_state.student_data = {k: student[k] for k in ('student_id', 'name')}
                         st.toast(f'Welcome Back {student['name']}')
                         time.sleep(1)
                         st.rerun()
@@ -153,7 +154,7 @@ def student_screen():
                 st.error('Audio Data failed!')
 
             if st.button('Create Account', type='primary'):
-                if new_name:
+                if new_name.strip():
                     with st.spinner('Creating profile..'):
                         img = np.array(Image.open(photo_source))
                         encodings= get_face_embeddings(img)

@@ -1,6 +1,6 @@
+from src.database.config import guarded, error_message
 import streamlit as st
 from src.database.db import enroll_student_to_subject
-from src.database.config import supabase
 import time
 
 
@@ -27,10 +27,11 @@ def show_attendance_result(df, logs):
                 st.session_state.voice_attendance_results = None
                 st.rerun()
             except Exception as e:
-                st.error('Sync failed!')
+                st.error(error_message(e))
 
 
 
 @st.dialog("Attendance Reports")
+@guarded
 def attendance_result_dialog(df, logs):
     show_attendance_result(df, logs)

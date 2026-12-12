@@ -1,8 +1,9 @@
+from src.database.config import guarded
+from src.database.db import enrolled_students as load_roster
 import streamlit as st
 
 from src.pipelines.voice_pipeline import process_bulk_audio
 
-from src.database.config import supabase
 
 import pandas as pd
 
@@ -10,6 +11,7 @@ import pandas as pd
 from src.components.dialog_attendance_results import show_attendance_result
 from datetime import datetime
 @st.dialog('Voice Attendance')
+@guarded
 def voice_attendance_dialog(selected_subject_id):
     st.write('Record audio of students saying I am present. Then AI will recognize the students')
 
@@ -19,9 +21,11 @@ def voice_attendance_dialog(selected_subject_id):
     audio_data = st.audio_input("Record classroom audio")
 
     if st.button('Analyze Audio', width='stretch', type='primary'):
+        if not audio_data:
+            st.warning('Record audio first.')
+            return
         with st.spinner('Prcessing Audio data'):
-            enrolled_res = supabase.table('subject_students').select("*, students(*)").eq('subject_id',selected_subject_id ).execute()
-            enrolled_students = enrolled_res.data
+            enrolled_students = load_roster(selected_subject_id, voice=True)
 
             if not enrolled_students:
                 st.warning('No students enrolled in this course')
@@ -37,7 +41,10 @@ def voice_attendance_dialog(selected_subject_id):
             
             audio_bytes = audio_data.read()
 
+            st.session_state.voice_attendance_results = None
             detected_scores = process_bulk_audio(audio_bytes, candidates_dict)
+            if detected_scores is None:
+                return
 
             results, attendance_to_log  = [], []
 
