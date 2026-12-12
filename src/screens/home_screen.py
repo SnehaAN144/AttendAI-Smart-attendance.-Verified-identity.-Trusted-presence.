@@ -6,42 +6,33 @@ def home_screen():
 
 
     header_home()
-    style_background_home()
-    style_base_layout()
+    col1, col2 = style_background_home()
 
-
-    col1, col2 = st.columns(2, gap="large")
-
-    # with col1:
-    #     st.header("I'm Student")
-    #     st.image("https://i.ibb.co/844D9Lrt/mascot-student.png", width=120)
-    #     if st.button('Student Portal', type='primary', icon=':material/arrow_outward:', icon_position='right'):
-    #         st.session_state['login_type']='student'
-    #         st.rerun()
-    with col1:
-        st.header("I'm Student")
+    with col1, style_base_layout():
+        st.header("Student", text_alignment="center")
         st.image("https://i.ibb.co/844D9Lrt/mascot-student.png", width=120)
 
+        st.markdown('<p class="role-copy">Join classes and track your attendance.</p>', unsafe_allow_html=True)
         if st.button('Student Portal', type='primary',
                     icon=':material/arrow_outward:',
-                    icon_position='right'):
+                    icon_position='right', width='stretch'):
             st.session_state['login_type'] = 'student'
             st.rerun()
 
-    # with col2:
-    #     st.header("I'm Teacher")
-    #     st.image("https://i.ibb.co/CsmQQV6X/mascot-prof.png", width=145)
-    #     if st.button('Teacher Portal', type='primary', icon=':material/arrow_outward:', icon_position='right'):
-    #         st.session_state['login_type']='teacher'
-    #         st.rerun()
-    with col2:
-        st.header("I'm Teacher")
+    with col2, style_base_layout():
+        st.header("Teacher", text_alignment="center")
         st.image("https://i.ibb.co/CsmQQV6X/mascot-prof.png", width=145)
 
+        st.markdown('<p class="role-copy">Take attendance and manage subjects.</p>', unsafe_allow_html=True)
         if st.button('Teacher Portal', type='primary',
                     icon=':material/arrow_outward:',
-                    icon_position='right'):
+                    icon_position='right', width='stretch'):
             st.session_state['login_type'] = 'teacher'
             st.rerun()
 
+    st.markdown("""
+        <div class="features">
+            <span>Face recognition</span><span>Voice attendance</span><span>Attendance records</span>
+        </div>
+    """, unsafe_allow_html=True)
     footer_home()

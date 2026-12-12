@@ -1,6 +1,6 @@
 import streamlit as st
 
-from src.ui.base_layout import style_background_dashboard, style_base_layout
+from src.ui.base_layout import style_background_dashboard
 
 from src.components.header import header_dashboard
 from src.components.footer import footer_dashboard
@@ -17,7 +17,7 @@ from src.components.subject_card import subject_card
 def student_dashboard():
     student_data = st.session_state.student_data
     student_id = student_data['student_id']
-    c1, c2 = st.columns(2, vertical_alignment='center', gap='xxlarge')
+    c1, c2 = st.columns(2, vertical_alignment='center', gap='medium')
     with c1:
         header_dashboard()
     with c2:
@@ -91,14 +91,13 @@ def student_screen():
 
 
     style_background_dashboard()
-    style_base_layout()
 
 
     if "student_data" in st.session_state:
         student_dashboard()
         return
     
-    c1, c2 = st.columns(2, vertical_alignment='center', gap='xxlarge')
+    c1, c2 = st.columns(2, vertical_alignment='center', gap='medium')
     with c1:
         header_dashboard()
     with c2:
@@ -106,9 +105,8 @@ def student_screen():
             st.session_state['login_type'] = None
             st.rerun()
 
-    st.header('Login using FaceID', text_alignment='center')
-    st.space()
-    st.space()
+    st.header('Student sign in with Face ID', text_alignment='center')
+
     
     show_registration = False
     photo_source = st.camera_input("Position your face in the center")
@@ -141,10 +139,10 @@ def student_screen():
                     show_registration = True
     if show_registration:
         with st.container(border=True):
-            st.header('Register new Profile')
+            st.header('Create your student profile')
             new_name = st.text_input("Enter your name", placeholder='E.g. Hamza Rizvi')
 
-            st.subheader('Optional : Voice Enrollment')
+            st.subheader('Voice enrollment (optional)')
             st.info("Enroll your for voice only attendance")
 
 

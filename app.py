@@ -1,5 +1,6 @@
 
 import streamlit as st
+from src.theme import apply_theme
 
 from src.screens.home_screen import home_screen
 from src.screens.teacher_screen import teacher_screen
@@ -9,9 +10,10 @@ from src.components.dialog_auto_enroll import auto_enroll_dialog
 
 def main():
     st.set_page_config(
-        page_title='SnapClass - Making Attendance faster using AI',
+        page_title='AttendAI - Smart attendance. Verified identity. Trusted presence.',
         page_icon= "https://i.ibb.co/YTYGn5qV/logo.png"
     )
+    apply_theme()
     if 'login_type' not in st.session_state:
         st.session_state['login_type'] = None
 

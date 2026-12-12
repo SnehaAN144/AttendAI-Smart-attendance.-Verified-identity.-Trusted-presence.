@@ -1,6 +1,6 @@
 import streamlit as st
 
-from src.ui.base_layout import style_background_dashboard, style_base_layout
+from src.ui.base_layout import style_background_dashboard
 
 from src.components.header import header_dashboard
 from src.components.footer import footer_dashboard
@@ -25,7 +25,6 @@ from src.components.dialog_voice_attendance import voice_attendance_dialog
 def teacher_screen():
 
     style_background_dashboard()
-    style_base_layout()
 
     if "teacher_data" in st.session_state:
         teacher_dashboard()
@@ -40,7 +39,7 @@ def teacher_screen():
 
 def teacher_dashboard():
     teacher_data = st.session_state.teacher_data
-    c1, c2 = st.columns(2, vertical_alignment='center', gap='xxlarge')
+    c1, c2 = st.columns(2, vertical_alignment='center', gap='medium')
     with c1:
         header_dashboard()
     with c2:
@@ -55,7 +54,7 @@ def teacher_dashboard():
 
     if "current_teacher_tab" not in st.session_state:
         st.session_state.current_teacher_tab = 'take_attendance'
-    tab1, tab2, tab3 = st.columns(3)
+    tab1, tab2, tab3 = st.columns(3, gap='small')
 
 
     with tab1:
@@ -299,7 +298,7 @@ def login_teacher(username, password):
 
     return False
 def teacher_screen_login():
-    c1, c2 = st.columns(2, vertical_alignment='center', gap='xxlarge')
+    c1, c2 = st.columns(2, vertical_alignment='center', gap='medium')
     with c1:
         header_dashboard()
     with c2:
@@ -307,7 +306,7 @@ def teacher_screen_login():
             st.session_state['login_type'] = None
             st.rerun()
 
-    st.header('Login using password', text_alignment='center')
+    st.header('Teacher sign in', text_alignment='center')
     st.space()
     st.space()
 
@@ -354,7 +353,7 @@ def register_teacher(teacher_username, teacher_name, teacher_pass, teacher_pass_
     
 
 def teacher_screen_register():
-    c1, c2 = st.columns(2, vertical_alignment='center', gap='xxlarge')
+    c1, c2 = st.columns(2, vertical_alignment='center', gap='medium')
     with c1:
         header_dashboard()
     with c2:
@@ -364,7 +363,7 @@ def teacher_screen_register():
 
 
 
-    st.header('Register your teacher profile')
+    st.header('Create your teacher profile')
 
     st.space()
     st.space()
